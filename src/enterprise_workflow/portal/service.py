@@ -12,7 +12,19 @@ class PortalService:
         self,
         accounts: Iterable[AccountRecord],
     ) -> list[PortalUpdateResult]:
-        return [
-            self._portal_client.update_account(account)
-            for account in accounts
-        ]
+        results = []
+
+        for account in accounts:
+            try:
+                result = self._portal_client.update_account(account)
+            except Exception as exc:
+                result = PortalUpdateResult(
+                    account_id=account.account_id,
+                    success=False,
+                    fields_updated=(),
+                    message=f"Unexpected portal error: {exc}",
+                )
+
+            results.append(result)
+
+        return results
